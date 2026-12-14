@@ -1,0 +1,6 @@
+name = "snarklens"
+version = "0.1.0"
+defaultTargets = ["SNARKLens"]
+
+[[lean_lib]]
+name = "SNARKLens"

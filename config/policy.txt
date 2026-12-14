@@ -1,0 +1,153 @@
+version H821
+sec 128
+reading 1
+rowcost 1
+slots 16
+answers 1
+record 1
+work field 0 0 0
+work sample 0 0 0
+work closeness 0 0 0
+work positions 20 28 32
+work smallness 0 0 0
+salt 0
+listed 0
+group link 1 22 21 17 13
+stages link 4 3 21 17 3 3 18 16 3 3 15 15 0 0 15 15
+group folded 1 22 20 13 6
+stages folded 4 2 19 12 4 2 15 12 0 0 14 14
+group omega 1 20 16 13 6
+stages omega 4 3 16 13 0 0 15 15
+group own 1 20 16 13 8
+stages own 4 3 16 13 0 0 15 15
+group once-folded 1 22 20 13 6
+stages once-folded 4 2 19 12 4 2 15 12 0 0 14 14
+group once-omega 1 20 16 13 6
+stages once-omega 4 3 16 13 0 0 15 15
+group once-own 1 20 16 13 8
+stages once-own 4 3 16 13 0 0 15 15
+group once-ranges 1 22 18 16 10
+stages once-ranges 4 3 19 17 3 3 17 17 0 0 20 20
+ranges-part 16
+table 10 27 18874368 0 0 17
+non_zk 1
+prof 20
+lt 8
+L 32
+ll 2
+d 4096
+H 32
+G 8
+dh 128
+f 14336
+fe 0
+NE 0
+V 128256
+eps1_lo 171799
+eps1_hi 0
+eps2_lo 171799
+eps2_hi 0
+cs 12
+theta0_lo 500000
+theta0_hi 0
+hq 2
+hv 1
+ho 1
+hgD 1
+huD 1
+hdD 1
+hr 0
+ut 1
+la 14
+nmin 20
+D 2048
+tau 128
+lmaf 15
+NAf 3
+lmad 14
+NAd 1
+lmar 12
+lmb 15
+lmq 15
+lmx 15
+wb_qk 13
+wb_v 13
+wb_o 13
+wb_g 13
+wb_u 13
+wb_gs 0
+wb_us 0
+wb_gr 0
+wb_ur 0
+wb_dn 13
+wb_dnr 0
+wb_r 0
+iota_0 1
+iota_1 1
+iota_2 0
+iota_3 2
+iota_4 0
+iota_5 0
+iota_6 0
+iota_7 0
+seed_lo 1
+seed_hi 0
+lB 5
+S 12
+rx 8
+kFM 15
+kFD 16
+lmS 14
+NAs 1
+lmh 13
+lmo 15
+lmbA 14
+iotaA_0 54
+MF 43
+KF 32
+epsF_lo 171799
+epsF_hi 0
+toksrc 1
+lmhf 15
+NHf 3
+lmhd 14
+lmhr 13
+lmbH 15
+wb_emb 21
+wb_head 13
+iotaH_0 1
+iotaH_1 0
+iotaH_2 0
+iotaH_3 0
+iotaH_4 0
+iotaH_5 0
+C 256
+theta 256
+cap 0
+s 17
+sh 8
+sT 4
+F 24
+lidb 28
+nminH 25
+eg 7
+xl 5
+mi_tap 6
+mi_steer 4
+call R16a R16 G U
+call R16b R16 N1 N1H N2 N2H O D V
+call R16c R16 QK QKH
+call R8 R8 GH UH OH DH VH ROW
+call FC FC CN1 CN2 CQK CV
+call FL FL F
+call R16d R16 UT
+callA KR KR RM RD
+callA KFD KFD FM FD
+callA R16 R16 WL IX
+callA WH WH WH
+callH R16a R16 NF NFH HD0
+callH R16b R16 HD1
+callH R8 R8 ROW HD2
+callH FEa FE HE0
+callH FEb FE HE1
+callH FC FC CNF

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+weights/
+ivk/
+isk/
+work/
+manifests/
+tmp/
+.DS_Store

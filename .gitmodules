@@ -1,0 +1,4 @@
+[submodule "FlashProve"]
+	path = FlashProve
+	url = https://github.com/cjams/FlashProve.git
+	branch = non-zk-assured
