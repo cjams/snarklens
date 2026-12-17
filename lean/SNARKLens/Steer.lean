@@ -124,20 +124,21 @@ def MI_STEER_HASH_SPEC : Nat := 0x534c53540001
 /-- 4-limb balanced base-256 residual stream bound: `127 * (1 + 256 + 256^2 + 256^3) = 2,139,062,143`. -/
 def MI_STEER_4LIMB_BOUND : Nat := 2139062143
 
-/-- 5-limb balanced base-256 residual stream bound: `127 * (1 + 256 + 256^2 + 256^3 + 256^4) = 547,599,908,735`. -/
-def MI_STEER_5LIMB_BOUND : Nat := 547599908735
+/-- 5-limb balanced base-256 residual stream bound (signed int8 limbs in `[-128, 127]`):
+    `128 * (1 + 256 + 256^2 + 256^3 + 256^4) = 551,911,719,040`. -/
+def MI_STEER_5LIMB_BOUND : Nat := 551911719040
 
 /-- Worst-case total delta magnitude across all `MI_STEER_MAX_SLOTS = 256` slots: `256 * 2^28 = 2^36`. -/
 def MI_STEER_MAX_TOTAL_DELTA : Nat := MI_STEER_MAX_SLOTS * MI_STEER_MAX_DELTA
 
 /-- Worst-case adversarial residual difference `|x_steered - x_old - q|` when each of `x_steered`,
-    `x_old`, `q` is bounded by `MI_STEER_5LIMB_BOUND`: `3 * 547,599,908,735 = 1,642,799,726,205`. -/
+    `x_old`, `q` is bounded by `MI_STEER_5LIMB_BOUND`: `3 * 551,911,719,040 = 1,655,735,157,120`. -/
 def MI_STEER_RESIDUAL_DIFF_BOUND : Nat := 3 * MI_STEER_5LIMB_BOUND
 
 /-- Verified arithmetic identities for `MI_STEER` constants and 4-limb/5-limb residual stream bounds. -/
 theorem steer_limb_bounds_exact :
     MI_STEER_4LIMB_BOUND = 127 * (1 + 256 + 256 ^ 2 + 256 ^ 3) ∧
-    MI_STEER_5LIMB_BOUND = 127 * (1 + 256 + 256 ^ 2 + 256 ^ 3 + 256 ^ 4) ∧
+    MI_STEER_5LIMB_BOUND = 128 * (1 + 256 + 256 ^ 2 + 256 ^ 3 + 256 ^ 4) ∧
     MI_STEER_MAX_DELTA = 268435456 ∧
     MI_STEER_MAX_TOTAL_DELTA = 2 ^ 36 ∧
     MI_STEER_MAX_DELTA < MI_STEER_4LIMB_BOUND ∧
@@ -399,7 +400,7 @@ theorem steer_total_delta_abs_le {W t j : Nat} {w u : Nat → Nat → Int}
 
 /-- **Theorem W1e (`steer_delta_nowrap_iff` & `steer_delta_nowrap_iff_E`)**:
     For ANY two integer residual deltas bounded by `MI_STEER_MAX_TOTAL_DELTA = 2^36`
-    (or even the 5-limb stream bound `MI_STEER_5LIMB_BOUND = 547,599,908,735`),
+    (or even the 5-limb stream bound `MI_STEER_5LIMB_BOUND = 551,911,719,040`),
     equality over Goldilocks `F_p` / `GoldilocksE` is EXACTLY equivalent to equality over `Int`
     (zero mod-`p` wrap-around!). -/
 theorem steer_delta_nowrap_iff {d1 d2 : Int}

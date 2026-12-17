@@ -1,0 +1,20 @@
+name = "snarklensBridge"
+version = "0.1.0"
+defaultTargets = ["SNARKLensBridge"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+autoImplicit = false
+
+[[require]]
+name = "verifiableInference"
+path = "../FlashProve/lean"
+
+[[require]]
+name = "snarklens"
+path = "../lean"
+
+[[lean_lib]]
+name = "SNARKLensBridge"
+moreLeanArgs = ["--tstack=131072"]
