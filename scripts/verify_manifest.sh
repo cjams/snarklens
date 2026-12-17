@@ -51,7 +51,7 @@ if [[ "$ACTUAL_ID" != "$EXPECTED_ID" ]]; then
 fi
 
 echo "[3/3] Running full cryptographic verification (cp_verify)..."
-OUTPUT="$("$MANIFEST_DIR/verify.sh" "$CP_VERIFY" 2>&1)"
+OUTPUT="$("$MANIFEST_DIR/verify.sh" "$CP_VERIFY" 2>&1)" || true
 echo "$OUTPUT" | tail -n 8
 
 VERDICT="$(echo "$OUTPUT" | awk 'NF{line=$0} END{print line}')"

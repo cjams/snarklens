@@ -8,3 +8,6 @@ work/
 manifests/
 tmp/
 .DS_Store
+.lake/
+lean/diff_check/.cpp_spec_eval
+lean/diff_check/.diff_cmds.txt

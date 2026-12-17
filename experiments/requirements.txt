@@ -1,0 +1,8 @@
+# Extra Python dependencies for running the SNARKLens training/eval experiments
+# (Install in addition to top-level requirements.txt)
+scikit-learn>=1.4.0
+pyyaml>=6.0.1
+requests>=2.31.0
+gguf>=0.10.0
+transformers>=4.44.0
+accelerate>=0.33.0

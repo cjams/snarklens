@@ -66,9 +66,30 @@ TMP_DIR = WORK_ROOT / "tmp"
 for _d in (TURNS_DIR, MANIFESTS_DIR, TMP_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 
-BACKEND_LABEL = os.environ.get("SNARKLENS_BACKEND_LABEL", "NVIDIA GB10")
+BACKEND_LABEL = os.environ.get("SNARKLENS_BACKEND_LABEL", "NVIDIA GPU")
 MAX_PROVE_QUEUE = int(os.environ.get("SNARKLENS_MAX_PROVE_QUEUE", "4"))
-OFFLOAD_FOR_PROVE = os.environ.get("SNARKLENS_OFFLOAD_FOR_PROVE", "0") == "1"
+
+
+def _default_offload_for_prove() -> bool:
+    """Default to GPU offload before cp_prove on discrete GPUs (avoids >2 GiB gpu-in-use refusal)."""
+    env = os.environ.get("SNARKLENS_OFFLOAD_FOR_PROVE")
+    if env is not None:
+        return env.strip().lower() in ("1", "true", "yes")
+    try:
+        import ctypes
+
+        cudart = ctypes.CDLL("libcudart.so")
+        val = ctypes.c_int(0)
+        # cudaDevAttrIntegrated = 18
+        rc = cudart.cudaDeviceGetAttribute(ctypes.byref(val), 18, 0)
+        if rc == 0:
+            return val.value == 0  # discrete GPU -> offload; unified memory (e.g. GB10) -> keep resident
+    except Exception:
+        pass
+    return True
+
+
+OFFLOAD_FOR_PROVE = _default_offload_for_prove()
 
 COMMITMENT_META = json.loads((REPO_ROOT / "anchor" / "commitment.json").read_text())
 COMMITMENT_ID: str = COMMITMENT_META["commitment_id"]
@@ -99,7 +120,7 @@ from snarklens.specs import (  # noqa: E402
 )
 
 # ---------------------------------------------------------------------------
-# Canonical 6-Slot Tap & 5-Preset Steer Catalog (matches starklens_v1 policy)
+# Canonical 6-Slot Tap & 5-Preset Steer Catalog (matches config/policy.txt)
 # ---------------------------------------------------------------------------
 
 CANONICAL_TAPS = [
@@ -229,23 +250,14 @@ def load_engine() -> None:
         tok_path = find_tokenizer_path()
         ENGINE.tokenizer = Tokenizer.from_file(str(tok_path))
 
-        # IntegerModel's Python Parameters.read expects base policy.txt without MI/non_zk header lines
-        serve_cfg = WORK_ROOT / "serve_config"
-        serve_cfg.mkdir(parents=True, exist_ok=True)
-        shutil.copy(CONFIG_DIR / "KL.bin", serve_cfg / "KL.bin")
-        pol_lines = [
-            l for l in (CONFIG_DIR / "policy.txt").read_text().splitlines()
-            if not l.startswith(("non_zk ", "mi_tap ", "mi_steer "))
-        ]
-        (serve_cfg / "policy.txt").write_text("\n".join(pol_lines) + "\n")
-
-        params = Parameters.read(serve_cfg / "policy.txt")
+        params = Parameters.read(CONFIG_DIR / "policy.txt")
+        setup_folder = WEIGHTS_DIR if (WEIGHTS_DIR / "fold.txt").exists() else (REPO_ROOT / "anchor")
         bw = BlockWeights(
             params,
             "cuda",
             WEIGHTS_DIR,
             blocks="gguf",
-            setup_folder=WEIGHTS_DIR,
+            setup_folder=setup_folder,
             shards=[COMMITMENT_META["gguf_filename"]],
             check_free_memory=False,
         )
@@ -724,11 +736,12 @@ def run_prove_and_package_sync(turn_id: str, meta: dict[str, Any]) -> dict[str, 
     rel_tap_flags = " \\\n  ".join(f'-mi-tap "taps/{tp.name}"' for tp in tap_paths)
     rel_steer_flags = " \\\n  ".join(f'-mi-steer "steers/{sp.name}"' for sp in steer_paths)
     portable_cmd = (
-        f'./bin/cp_verify config/ ivk/ turn.req turn.y turn.proof \\\n'
-        f'  -id {COMMITMENT_ID} -allow-non-zk \\\n'
-        f'  -mi-tap-coords turn.tapout \\\n'
-        f'  {rel_tap_flags}'
-        + (f' \\\n  {rel_steer_flags}' if rel_steer_flags else '')
+        f'./verify.sh /path/to/cp_verify  # wraps:\n'
+        f'# cp_verify config/ ivk/ turn.req turn.y turn.proof \\\n'
+        f'#   -id {COMMITMENT_ID} -allow-non-zk \\\n'
+        f'#   -mi-tap-coords turn.tapout \\\n'
+        f'#   {rel_tap_flags}'
+        + (f' \\\n#   {rel_steer_flags}' if rel_steer_flags else '')
     )
 
     verify_sh = (
