@@ -1,22 +1,33 @@
 # SNARKLens
 
-**[Read the interactive research writeup →](https://lab.connorjdavis.com/posts/snarklens/)**
+**[Read the interactive research writeup](https://lab.connorjdavis.com/posts/snarklens/)**
 
-SNARKLens is the first step towards a transparent inference protocol for open-weight models. Users are constantly left guessing whether a provider silently nerfed or quantized a model, or swapped weights behind the scenes. This extends to distrust of the model itself. Is it lying to you? Is it giving you a biased answer? Is it sandbagging you? Even if you are able to run open-weight models on your own compute, there will likely still be remote inference with untrusted models that you do not control.
+## Why should you care?
+There's been alot of both news and rumors lately of LLMs covertly nerfing/sandbagging/sabotaging users' work. There has also been explicit admissions from Anthropic that subsequent Claude models will refuse LLM pretraining tasks. OpenAI pulled a very similar stunt (although this hasn't triggered the same backlash, perhaps because Claude 2 is in charge of ANT's PR strategy) with GPT-Ada, giving cutting edge capabilities only to select paying customers.
 
-Anthropic's recent release of [FlashProve](https://github.com/anthropics/FlashProve) has assumed closed labs proving that *their own* hidden models and *their own* hidden safeguards ran. 
+In general, when you interact with a model that you don't run on your own compute, you are placing a lot of trust in the inference provider and the model itself to faithfully carry out the tasks you give it. You have to trust the provider not to silently swap the model to a lower quality one. You have to trust that the model isn't lying, isn't giving you biased answers, isn't sandbagging or sabotaging your work, etc.
 
-SNARKLens is an early prototype aimed at an open inference protocol: one built for **transparent inference across untrusted boundaries**, where the **client** gets cryptographic proof of what actually happened inside the forward pass.
+Even if you are able to run open-weight models on your own compute, there will likely still be remote inference with untrusted models that you do not control.
+
+The underlying issue here is that of *untrusted inference*. That is, interacting with a model across a trust boundary.
+
+## Enter FlashProve
+Anthropic's recent release of [FlashProve](https://github.com/anthropics/FlashProve) is a solution to the model swapping problem (and with the most recent release, knowing which probes fired during a forward pass). However, their threat model assumes closed labs proving that *their own* hidden models and *their own* hidden safeguards ran. 
+
+## SNARKLens
+SNARKLens is an early prototype aimed at a new type of inference protocol: one built for **transparent inference across untrusted boundaries**, where the **client** gets cryptographic proof of what actually happened inside the forward pass.
 
 SNARKLens drops FlashProve's zero-knowledge requirement for open-weight or mutually known-weight models so that anyone can verify a single permanent **Model Anchor** (Commitment ID) directly from public weights. On top of the verified forward pass, SNARKLens adds two client-specified primitives that anyone can verify:
 
-- **Client-chosen monitoring (`MI_TAP`):** proves that your linear probes, low-rank workspace lenses, or sparse neuron monitors ran on the exact internal activations of that forward pass.
-- **Client-chosen steering (`MI_STEER`):** proves that your steering vectors (additive, conditional/CAST, proportional ablation, or sparse neuron edits) were applied at the exact layers you requested, and that **no other unauthorized edits** were silently applied to the activations.
+- **Client-chosen monitoring (`MI_TAP`):** proves that your linear probes, workspace lenses, or sparse neuron monitors ran on the exact internal activations of that forward pass.
+- **Client-chosen steering (`MI_STEER`):** proves that your steering vectors were applied at the exact layers you requested, and that **no other unauthorized edits** were silently applied to the activations.
 
 [![SNARKLens: 32-layer Llama-3-8B taps, readouts, and CAST steering bindings](./docs/figure5_layers.gif)](https://lab.connorjdavis.com/posts/snarklens/#snarklens)
-*Cycling through the hooked layers (Layers 4, 10, 13, 15 with the CAST gate toggling on/off, and Layer 20) against a single permanent Llama-3-8B Model Anchor. Click to try the interactive explorer in the writeup.*
+*Cycling through the hooked layers against a single permanent, public Llama-3-8B Model Anchor. Click to try the interactive explorer in the writeup.*
 
-If the [performance issues can be overcome](https://lab.connorjdavis.com/posts/snarklens/#how-does-it-scale), this would provide a transparent ecosystem of inference: third-party researchers and eval orgs can train and publish canonical probes and steering vectors as cryptographic artifacts against a single permanent model commitment. Both clients and inference providers can then set explicit, verifiable policies over which specs they require or accept, rather than operating in the dark. For a concrete example, the writeup includes a [tamper experiment](https://lab.connorjdavis.com/posts/snarklens/#what-happens-when-the-prover-tries-to-cheat) where a malicious host tries to sneak in an unauthorized early-layer steering vector to suppress a later-layer sandbagging probe while keeping the sandbagged answer, and the SNARKLens verifier rejects it.
+If the [performance issues can be overcome](https://lab.connorjdavis.com/posts/snarklens/#how-does-it-scale), this would provide a transparent ecosystem of inference: independent third-party researchers and eval orgs can train and publish canonical probes and steering vectors as cryptographic artifacts against a single permanent model commitment. Both clients and inference providers can then set explicit, verifiable policies over which specs they require or accept, rather than operating in the dark. 
+
+For a concrete example, the writeup includes a [tamper experiment](https://lab.connorjdavis.com/posts/snarklens/#what-happens-when-the-prover-tries-to-cheat) where a malicious provider tries to sneak in an unauthorized early-layer steering vector to suppress a later-layer sandbagging probe while keeping the sandbagged answer, and the SNARKLens verifier rejects it.
 
 > **Status & AI disclosure:** This is a research prototype built on FlashProve v0.16. Proving overhead is still high, and I have not yet rebased SNARKLens onto Anthropic's [FlashProve v2 update](https://www.anthropic.com/research/progress-on-flashprove) (whose proving speedups directly benefit this design as well). I provided the main research direction and drafted the writeup. Gemini 4 Neon agents wrote the code (including Lean) and Claude Opus 5.5 agents did adversarial review of the code and soundness proofs. Everything here is reproducible on your own machine. I am not a formal verification expert or cryptographer, so expert human review of the key Lean theorems in [`MathlibMain.lean`](./lean_bridge/SNARKLensBridge/MathlibMain.lean) is very welcome.
 
