@@ -24,8 +24,7 @@ SNARKLens drops FlashProve's zero-knowledge requirement for open-weight or mutua
 
 [![SNARKLens: 32-layer Llama-3-8B taps, readouts, and CAST steering bindings](./docs/figure5_layers.gif)](https://lab.connorjdavis.com/posts/snarklens/#snarklens)
 
-
-If the [performance issues can be overcome](https://lab.connorjdavis.com/posts/snarklens/#how-does-it-scale), this would provide a transparent ecosystem of inference: independent third-party researchers and eval orgs can train and publish canonical probes and steering vectors as cryptographic artifacts against a single permanent model commitment. Both clients and inference providers can then set explicit, verifiable policies over which specs they require or accept, rather than operating in the dark. 
+If the [limitations can be overcome](https://lab.connorjdavis.com/posts/snarklens/#limitations-and-future-work), this could provide a transparent ecosystem of inference: independent third-party researchers and eval orgs can train and publish canonical probes and steering vectors as cryptographic artifacts against a single permanent model commitment. Both clients and inference providers can then set explicit, verifiable policies over which specs they require or accept, rather than operating in the dark. Clients could verify exactly which probes and steering vectors were applied on a per-request basis, and would be able to see if the provider steered their response in an unauthorized way.
 
 For a concrete example, the writeup includes a [tamper experiment](https://lab.connorjdavis.com/posts/snarklens/#what-happens-when-the-prover-tries-to-cheat) where a malicious provider tries to sneak in an unauthorized early-layer steering vector to suppress a later-layer sandbagging probe while keeping the sandbagged answer, and the SNARKLens verifier rejects it.
 
