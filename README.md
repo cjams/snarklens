@@ -8,7 +8,7 @@ Anthropic's recent release of [FlashProve](https://github.com/anthropics/FlashPr
 
 SNARKLens is an early prototype aimed at an open inference protocol: one built for **transparent inference across untrusted boundaries**, where the **client** gets cryptographic proof of what actually happened inside the forward pass.
 
-SNARKLens drops FlashProve's zero-knowledge requirement for open-weight or mutually known-weight models (`Meta-Llama-3-8B-Instruct`) so that anyone can verify a single permanent **Model Anchor** (Commitment ID) directly from public weights. On top of the verified forward pass, SNARKLens adds two client-specified primitives that anyone can verify:
+SNARKLens drops FlashProve's zero-knowledge requirement for open-weight or mutually known-weight models so that anyone can verify a single permanent **Model Anchor** (Commitment ID) directly from public weights. On top of the verified forward pass, SNARKLens adds two client-specified primitives that anyone can verify:
 
 - **Client-chosen monitoring (`MI_TAP`):** proves that your linear probes, low-rank workspace lenses, or sparse neuron monitors ran on the exact internal activations of that forward pass.
 - **Client-chosen steering (`MI_STEER`):** proves that your steering vectors (additive, conditional/CAST, proportional ablation, or sparse neuron edits) were applied at the exact layers you requested, and that **no other unauthorized edits** were silently applied to the activations.
