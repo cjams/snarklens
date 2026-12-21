@@ -4,7 +4,9 @@
 
 SNARKLens is the first step towards a transparent inference protocol for open-weight models. Users are constantly left guessing whether a provider silently nerfed or quantized a model, or swapped weights behind the scenes. This extends to distrust of the model itself. Is it lying to you? Is it giving you a biased answer? Is it sandbagging you? Even if you are able to run open-weight models on your own compute, there will likely still be remote inference with untrusted models that you do not control.
 
-Anthropic's recent release of [FlashProve](https://github.com/anthropics/FlashProve) has assumed closed labs proving that *their own* hidden models and *their own* hidden safeguards ran. **SNARKLens** is an early prototype aimed at an open inference protocol: one built for **transparent inference across untrusted boundaries**, where the **client** gets cryptographic proof of what actually happened inside the forward pass.
+Anthropic's recent release of [FlashProve](https://github.com/anthropics/FlashProve) has assumed closed labs proving that *their own* hidden models and *their own* hidden safeguards ran. 
+
+SNARKLens is an early prototype aimed at an open inference protocol: one built for **transparent inference across untrusted boundaries**, where the **client** gets cryptographic proof of what actually happened inside the forward pass.
 
 SNARKLens drops FlashProve's zero-knowledge requirement for open-weight or mutually known-weight models (`Meta-Llama-3-8B-Instruct`) so that anyone can verify a single permanent **Model Anchor** (Commitment ID) directly from public weights. On top of the verified forward pass, SNARKLens adds two client-specified primitives that anyone can verify:
 
