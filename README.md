@@ -23,7 +23,7 @@ SNARKLens drops FlashProve's zero-knowledge requirement for open-weight or mutua
 - **Client-chosen steering (`MI_STEER`):** proves that your steering vectors were applied at the exact layers you requested, and that **no other unauthorized edits** were silently applied to the activations.
 
 [![SNARKLens: 32-layer Llama-3-8B taps, readouts, and CAST steering bindings](./docs/figure5_layers.gif)](https://lab.connorjdavis.com/posts/snarklens/#snarklens)
-*Cycling through the hooked layers against a single permanent, public Llama-3-8B Model Anchor.*
+
 
 If the [performance issues can be overcome](https://lab.connorjdavis.com/posts/snarklens/#how-does-it-scale), this would provide a transparent ecosystem of inference: independent third-party researchers and eval orgs can train and publish canonical probes and steering vectors as cryptographic artifacts against a single permanent model commitment. Both clients and inference providers can then set explicit, verifiable policies over which specs they require or accept, rather than operating in the dark. 
 
