@@ -24,7 +24,7 @@ Lean's kernel checks the field isomorphism linking the pure-Lean proofs into the
 
 1. **Mathlib entry point:** `SNARKLensBridge/MathlibMain.lean`, 13 public theorems.
 2. **Non-ZK policy & anchor-only soundness:** `SNARKLensBridge/NonZk/{Params,ZeroSaltCoding,ZeroBlindingRS,AnchorOnlySound}.lean`, plus the negative privacy theorem `nonzk_not_index_private`.
-3. **$M$-request batching:** `SNARKLensBridge/Batch/{VerifierQueryBound,BatchMSound}.lean`, closing `FlashProve/lean/GAPS.md` §70c with zero factor-$M$ penalty.
+3. **$M$-request batching:** `SNARKLensBridge/Batch/{VerifierQueryBound,BatchMSound}.lean`, closing `FlashProve/lean/GAPS.md` §70c with zero factor `M` penalty.
 4. **Upstream linkage:** `SNARKLensBridge/Link/{FieldIso,TranscriptBinding,LimbRanges,GGroupWire,SoundSNARKLens}.lean`.
 5. **Axiom audit:** `SNARKLensBridge/AxiomAudit.lean`. All 298 public theorems depend strictly on `propext`, `Classical.choice`, and `Quot.sound` with zero `sorry`, zero custom axioms, and zero `native_decide`.
 

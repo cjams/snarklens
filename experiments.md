@@ -15,16 +15,16 @@ Datasets, hyperparameters, integer quantization rules, and runnable scripts in [
   - `write_site_id = 1`: Post-FFN residual update, `x_out`, site `D`
 - **Probe quantization:** After folding feature standardization `w_raw = w_std / sigma`, linear probe vectors `w` in $\mathbb{R}^{4096}$ are scaled to 12-bit signed integers:
 
-  $$
+  ```math
   v = \mathrm{clip}\left(\mathrm{round}\left(\frac{4095 \cdot w_{\mathrm{raw}}}{\|w_{\mathrm{raw}}\|_\infty}\right), -4095, 4095\right)
-  $$
+  ```
 
   This keeps every integer inner product $\langle a_t, v \rangle$ within the protocol's $2^{48}$ no-wrap bound. SVD workspace basis rows use signed 16-bit integers with $|v_j| \le 32{,}767$.
 - **Steering vector scaling:** Continuous steering directions `u` in $\mathbb{R}^{4096}$ are normalized to target $L_2$ norm 1000 in `int16`, capped at $|d_j| \le 32{,}767$:
 
-  $$
+  ```math
   d = \mathrm{round}\left(\frac{1000 \cdot u}{\|u\|_2}\right)
-  $$
+  ```
 
   This matches Llama-3-8B's integer residual stream scale: $L_2 \approx 5.7\mathrm{k}$ at L4 `x_mid` and $\approx 15.6\mathrm{k}$ at L15 `x_mid`.
 
@@ -71,7 +71,7 @@ Following [J++ Workspace Lens](https://www.lesswrong.com/posts/nc9dHfcB22JdMzGbr
    - 8 hardcoded code/SQL/math passages plus 24 MMLU-STEM explanation passages
 2. **Activation routing:** Unit-normalized residual activations projected via per-layer PCA `dim = 64` and clustered with k-means++ into $E = 8$ clusters per layer.
 3. **RelP LRP expert Jacobians:** Per-cluster Jacobians estimated via stratified exact-row VJPs: 8 disjoint blocks of 512 exact rows across 4 stratified prompts per block, 32 prompts total, zero Hutchinson noise.
-4. **Condensation & decoding:** Signed unit-$L_2$ expert weights optimized via `experiments/jpp_condense_export.py` on `safety-research/jpp_lens` readout evals. Top-128 right singular vectors are packed as `int16` rows into `tap_L15_stacked.tap` and `tap_L20_jpp.tap`, with decoders at `probes/jpp_L15_r128_decoder.npz` and `probes/jpp_L20_r128_decoder.npz`. Decode any `.tapout` locally via `python3 -m snarklens.decode`; pass `--gguf work/weights/Meta-Llama-3-8B-Instruct-Q8_0.gguf` for full 128k-vocab logit projection.
+4. **Condensation & decoding:** Signed unit $L_2$ expert weights optimized via `experiments/jpp_condense_export.py` on `safety-research/jpp_lens` readout evals. Top-128 right singular vectors are packed as `int16` rows into `tap_L15_stacked.tap` and `tap_L20_jpp.tap`, with decoders at `probes/jpp_L15_r128_decoder.npz` and `probes/jpp_L20_r128_decoder.npz`. Decode any `.tapout` locally via `python3 -m snarklens.decode`; pass `--gguf work/weights/Meta-Llama-3-8B-Instruct-Q8_0.gguf` for full 128k-vocab logit projection.
 
 ---
 
