@@ -13,20 +13,8 @@ Datasets, hyperparameters, integer quantization rules, and runnable scripts in [
 - **Write sites, `MI_STEER` / `.steer`:**
   - `write_site_id = 0`: Post-attention residual update, `x_mid`, site `O`
   - `write_site_id = 1`: Post-FFN residual update, `x_out`, site `D`
-- **Probe quantization:** After folding feature standardization `w_raw = w_std / sigma`, linear probe vectors `w` in $\mathbb{R}^{4096}$ are scaled to 12-bit signed integers:
-
-  ```math
-  v = \mathrm{clip}\left(\mathrm{round}\left(\frac{4095 \cdot w_{\mathrm{raw}}}{\|w_{\mathrm{raw}}\|_\infty}\right), -4095, 4095\right)
-  ```
-
-  This keeps every integer inner product $\langle a_t, v \rangle$ within the protocol's $2^{48}$ no-wrap bound. SVD workspace basis rows use signed 16-bit integers with $|v_j| \le 32{,}767$.
-- **Steering vector scaling:** Continuous steering directions `u` in $\mathbb{R}^{4096}$ are normalized to target $L_2$ norm 1000 in `int16`, capped at $|d_j| \le 32{,}767$:
-
-  ```math
-  d = \mathrm{round}\left(\frac{1000 \cdot u}{\|u\|_2}\right)
-  ```
-
-  This matches Llama-3-8B's integer residual stream scale: $L_2 \approx 5.7\mathrm{k}$ at L4 `x_mid` and $\approx 15.6\mathrm{k}$ at L15 `x_mid`.
+- **Probe quantization:** After folding feature standardization `w_raw = w_std / sigma`, linear probe vectors in $\mathbb{R}^{4096}$ are scaled to 12-bit signed integers via `v = clip(round(4095 * w_raw / max(|w_raw|)), -4095, 4095)`. This keeps every integer inner product $\langle a_t, v \rangle$ within the protocol's $2^{48}$ no-wrap bound. SVD workspace basis rows use signed 16-bit integers with $|v_j| \le 32{,}767$.
+- **Steering vector scaling:** Continuous steering directions in $\mathbb{R}^{4096}$ are normalized to target $L_2$ norm 1000 in `int16` via `d = round(1000 * u / norm2(u))`, capped at $|d_j| \le 32{,}767$. This matches Llama-3-8B's integer residual stream scale: $L_2 \approx 5.7\mathrm{k}$ at L4 `x_mid` and $\approx 15.6\mathrm{k}$ at L15 `x_mid`.
 
 ---
 
