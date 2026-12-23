@@ -3,7 +3,7 @@
 **[Read the interactive research writeup](https://lab.connorjdavis.com/posts/snarklens/)**
 
 ## Why should you care?
-There's been alot of both news and rumors lately of LLMs covertly nerfing/sandbagging/sabotaging users' work. There has also been explicit admissions from Anthropic that subsequent Claude models will refuse LLM pretraining tasks. OpenAI pulled a very similar stunt (although this hasn't triggered the same backlash, perhaps because Claude 2 is in charge of ANT's PR strategy) with GPT-Ada, giving cutting edge capabilities only to select paying customers.
+There's been alot of both news and rumors lately of LLMs covertly nerfing/sandbagging/sabotaging users' work. There has also been explicit admissions from Anthropic that subsequent Claude models will refuse LLM pretraining tasks. OpenAI pulled a very similar stunt with GPT-Ada, giving cutting edge capabilities only to select paying customers.
 
 In general, when you interact with a model that you don't run on your own compute, you are placing a lot of trust in the inference provider and the model itself to faithfully carry out the tasks you give it. You have to trust the provider not to silently swap the model to a lower quality one. You have to trust that the model isn't lying, isn't giving you biased answers, isn't sandbagging or sabotaging your work, etc.
 
