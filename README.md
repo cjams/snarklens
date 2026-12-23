@@ -1,5 +1,7 @@
 # SNARKLens
 
+This is a research prototype for proving that user-specified LLM probes and steering vectors actually ran during a forward pass
+
 **[Read the interactive research writeup](https://lab.connorjdavis.com/posts/snarklens/)**
 
 ## Why should you care?
